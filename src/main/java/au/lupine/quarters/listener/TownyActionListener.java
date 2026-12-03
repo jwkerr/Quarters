@@ -245,21 +245,22 @@ public class TownyActionListener implements Listener {
 
     @EventHandler
     public void onEntityExplodeEvent(@NotNull TownyExplodingBlocksEvent event) {
-        List<Block> allowedBlocks = new ArrayList<>();
+        List<Block> allowedBlocks = new ArrayList<>(event.getTownyFilteredBlockList());
+        boolean changed = false;
 
-        if (event.getBlockList() != null) {
-            allowedBlocks.addAll(event.getBlockList());
-        }
-
-        // TODO: This is a temporary solution to allow explosions. Make it more efficient since calling quarter for each block is expensive
+        // Only override Towny's filtering for blocks in a quarter that explicitly allows explosions.
         for (Block block : event.getVanillaBlockList()) {
             Quarter quarter = QuarterManager.getInstance().getQuarter(block);
 
             if (quarter == null || !quarter.hasFlag(FlagType.EXPLOSIONS)) continue;
-            if (!allowedBlocks.contains(block)) allowedBlocks.add(block);
+            if (!allowedBlocks.contains(block)) {
+                allowedBlocks.add(block);
+                changed = true;
+            }
         }
 
-        event.setBlockList(allowedBlocks);
+        // Calling setBlockList replaces Towny's result, so leave it untouched unless we added a permitted quarter block.
+        if (changed) event.setBlockList(allowedBlocks);
     }
 
     @EventHandler
