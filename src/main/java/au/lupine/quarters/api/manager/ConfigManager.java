@@ -127,6 +127,9 @@ public class ConfigManager extends ConfigurablePojo<ConfigManager> {
         @Section("rent_settings")
         public @NotNull RentSettings rentSettings = new RentSettings();
 
+        @Section("vault_settings")
+        public @NotNull VaultSettings vaultSettings = new VaultSettings();
+
         @Key("allow_quarter_entry_notifications")
         @Comment("If set to true, players will be allowed to toggle notifications when entering a quarter")
         public boolean allowQuarterEntryNotifications = true;
@@ -345,6 +348,23 @@ public class ConfigManager extends ConfigurablePojo<ConfigManager> {
                 "If tax_type is PERCENTAGE, the percentage will be calculated and compared to this value"
         })
         public double maxTax = 1000000.0;
+    }
+
+    public static class VaultSettings {
+        @Key("mayors_can_access")
+        @Comment({
+                "If set to true, mayors can access quarters with Vault flag enabled",
+                "Another way to allow this is to give the mayor the 'quarters.access.vault' permission"
+        })
+        public boolean mayorsCanAccess = true;
+
+        @Key("town_trusted_can_access")
+        @Comment("If set to true, players trusted in the town can access quarters with Vault flag enabled")
+        public boolean townTrustedCanAccess = true;
+
+        @Key("quarter_trusted_can_access")
+        @Comment("If set to true, players trusted in the quarter can access it if the Vault flag is enabled")
+        public boolean quarterTrustedCanAccess = true;
     }
 
     public static class RendererSection {

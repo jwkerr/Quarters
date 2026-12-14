@@ -269,16 +269,24 @@ public class Quarter extends TownyObject {
 
         boolean hasPermission = getPermissions().testPermission(type, resident, this);
 
-        if (hasFlag(FlagType.VAULT)) {
-            // If a player has this permnode, they do not bypass checks, but are just allowed to access it if they also have the correct perms
-            // Meaning if everyone has the permnode, vault types become useless
-            return resident.hasPermissionNode("quarters.access_vaults") && hasPermission;
+        boolean isQuarterTrusted = getTrustedResidents().contains(resident);
+        boolean isTownTrusted = town.hasTrustedResident(resident);
+
+        if (!hasFlag(FlagType.VAULT)) {
+            return hasPermission || isQuarterTrusted || isTownTrusted;
         }
 
-        return getTrustedResidents().contains(resident) || hasPermission;
+        if (!hasPermission) return false;
+
+        ConfigManager config = Quarters.getInstance().config();
+
+        return resident.hasPermissionNode("quarters.access_vaults")
+                || (config.quarters.vaultSettings.mayorsCanAccess && town.getMayor().equals(resident))
+                || (config.quarters.vaultSettings.quarterTrustedCanAccess && isQuarterTrusted)
+                || (config.quarters.vaultSettings.townTrustedCanAccess && isTownTrusted);
     }
 
-    public boolean intersectsWith(BoundingBox bounding) {
+    public boolean intersectsWith(@NotNull BoundingBox bounding) {
         for (Cuboid cuboid : cuboids) {
             if (cuboid.intersectsWith(bounding)) return true;
         }
