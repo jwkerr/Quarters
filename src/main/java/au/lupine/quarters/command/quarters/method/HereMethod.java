@@ -157,7 +157,7 @@ public final class HereMethod extends CommandMethod {
         return builder.build();
     }
 
-    private Component getPriceComponent(Quarter quarter, boolean catMode) {
+    private @NotNull Component getPriceComponent(@NotNull Quarter quarter, boolean catMode) {
         String string;
         Double price = quarter.getPrice();
 
@@ -171,11 +171,8 @@ public final class HereMethod extends CommandMethod {
 
         TextComponent.Builder builder = Component.text();
         builder.append(price == 0 ? Component.translatable(string, NamedTextColor.GRAY) : Component.text(string, NamedTextColor.GRAY));
-
-        if (price != null) {
-            builder.hoverEvent(Component.translatable(catKey(catMode, "price.hover"), NamedTextColor.GRAY));
-            builder.clickEvent(ClickEvent.runCommand("/quarters:q claim " + quarter.getUUID()));
-        }
+        builder.hoverEvent(Component.translatable(catKey(catMode, "price.hover"), NamedTextColor.GRAY));
+        builder.clickEvent(ClickEvent.runCommand("/quarters:q claim " + quarter.getUUID()));
 
         return builder.build();
     }

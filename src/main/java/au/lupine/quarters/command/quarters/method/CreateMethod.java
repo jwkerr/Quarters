@@ -16,7 +16,6 @@ import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.object.Resident;
 import com.palmergames.bukkit.towny.object.Town;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.translation.Argument;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -97,6 +96,7 @@ public final class CreateMethod extends CommandMethod {
 
         if (!validationErrors.isEmpty()) throw new MultiCommandMethodException(validationErrors);
 
+        // FIXME: Check if this can hurt "Argument 'town' might be null"
         Quarter quarter = new Quarter(town, cuboids, player.getUniqueId());
 
         quarter.save();

@@ -106,7 +106,7 @@ public class Quarter extends TownyObject {
      * Permanently delete this quarter from the town's metadata
      * @param sender The person who caused/requested to delete the quarter. Null if no person was involved, e.g. unclaiming the plot.
      * @param cause The cause of deleting the quarter.
-     * @return True if the delete was successful.
+     * @return True if the deletion was successful.
      */
     public boolean delete(@Nullable CommandSender sender, @NotNull QuarterDeleteCause cause) {
         QuarterManager qm = QuarterManager.getInstance();
@@ -114,7 +114,6 @@ public class Quarter extends TownyObject {
         List<Quarter> quarters = qm.getQuarters(town);
         if (!quarters.contains(this)) return false;
 
-        // TODO: If the quarter is caught by an external plugin and kept a reference to this object, the garbage collector won't delete it, causing a memory leak.
         QuarterPreDeleteEvent preDeleteEvent = new QuarterPreDeleteEvent(sender, this, cause);
         preDeleteEvent.callEvent();
         if (preDeleteEvent.isCancelled()) {
@@ -221,7 +220,7 @@ public class Quarter extends TownyObject {
     }
 
     public @NotNull Location getFirstCornerOfFirstCuboid() {
-        return cuboids.get(0).getCornerOne();
+        return cuboids.getFirst().getCornerOne();
     }
 
     /**
