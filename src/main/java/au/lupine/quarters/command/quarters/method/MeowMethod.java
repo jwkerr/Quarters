@@ -58,7 +58,6 @@ public final class MeowMethod extends CommandMethod {
     private void execute(@NotNull CommandSourceStack stack, @Nullable String argument) {
         Player player = getSenderAsPlayerOrThrow(stack);
 
-        // TODO: Check if it's really needed to pass a quarter argument for this
         Quarter quarter = getQuarterAtPlayerOrByUUIDOrThrow(player, argument);
 
         UUID owner = quarter.getOwner();
