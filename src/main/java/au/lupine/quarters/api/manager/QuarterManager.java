@@ -66,7 +66,7 @@ public final class QuarterManager {
     /**
      * @return Every single currently registered quarter
      */
-    public List<Quarter> getAllQuarters() {
+    public @NotNull List<Quarter> getAllQuarters() {
         return new ArrayList<>(quartersById.values());
     }
 
@@ -94,7 +94,7 @@ public final class QuarterManager {
     /**
      * @return A list of all quarters in the specified town
      */
-    public List<Quarter> getQuarters(@NotNull Town town) {
+    public @NotNull List<Quarter> getQuarters(@NotNull Town town) {
         return TownMetadataManager.getInstance().getQuarterList(town);
     }
 

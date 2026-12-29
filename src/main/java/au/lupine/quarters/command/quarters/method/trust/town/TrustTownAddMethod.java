@@ -41,41 +41,9 @@ public class TrustTownAddMethod extends CommandMethod {
         Player player = getSenderAsPlayerOrThrow(source);
         Quarter quarter = getQuarterAtPlayerOrThrow(player);
 
-        if (!quarter.hasBasicCommandPermissions(player)) throw new CommandMethodException("quarters.command.feedback.no_action_permission");
-
         Resident resident = TownyAPI.getInstance().getResident(targetResidentName);
         if (resident == null || resident.isNPC()) throw new CommandMethodException("quarters.command.quarters.trust.feedback.player_not_found");
 
-        UUID uuid = resident.getUUID();
-        List<UUID> trusted = quarter.getTrusted();
-        if (!trusted.contains(uuid)) {
-            trusted.add(resident.getUUID());
-
-            quarter.setTrusted(trusted);
-            quarter.save();
-
-            QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.trust.feedback.added");
-            QuartersMessaging.sendCommandFeedbackToTown(
-                    quarter.getTown(),
-                    player,
-                    "quarters.command.quarters.trust.add.feedback.town",
-                    player.getLocation(),
-                    Argument.string("player", resident.getName())
-            );
-            if (resident.getPlayer() != null) {
-                QuartersMessaging.sendInfoMessage(
-                        resident.getPlayer(),
-                        "quarters.command.quarters.trust.add.feedback.target",
-                        null,
-                        Argument.string("player", player.getName()),
-                        Argument.string("x", String.valueOf(player.getLocation().getBlockX())),
-                        Argument.string("y", String.valueOf(player.getLocation().getBlockY())),
-                        Argument.string("z", String.valueOf(player.getLocation().getBlockZ())),
-                        Argument.string("town", quarter.getTown().getName())
-                );
-            }
-        } else {
-            QuartersMessaging.sendErrorMessage(player, "quarters.command.quarters.trust.feedback.already_trusted");
-        }
+        // TODO: Add functionality of adding quarter trust to town
     }
 }

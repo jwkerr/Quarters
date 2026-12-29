@@ -359,12 +359,25 @@ public class ConfigManager extends ConfigurablePojo<ConfigManager> {
         public boolean mayorsCanAccess = true;
 
         @Key("town_trusted_can_access")
-        @Comment("If set to true, players trusted in the town can access quarters with Vault flag enabled")
+        @Comment({
+                "If set to true, players trusted in the town can access quarters with Vault flag enabled",
+                "This is applied to trust given via '/t trust add <player>'"
+        })
         public boolean townTrustedCanAccess = true;
 
         @Key("quarter_trusted_can_access")
-        @Comment("If set to true, players trusted in the quarter can access it if the Vault flag is enabled")
+        @Comment({
+                "If set to true, players trusted in the quarter can access it if the Vault flag is enabled",
+                "This is applied to trust given via '/q trust add <player>'"
+        })
         public boolean quarterTrustedCanAccess = true;
+
+        @Key("quarter_town_trusted_can_access")
+        @Comment({
+                "If set to true, players quarter-trusted in the town can access it if the Vault flag is enabled",
+                "This is applied to trust given via '/q trust town add <player>'"
+        })
+        public boolean quarterTownTrustedCanAccess = true;
     }
 
     public static class RendererSection {
