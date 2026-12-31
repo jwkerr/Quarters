@@ -82,6 +82,9 @@ public class ConfigManager extends ConfigurablePojo<ConfigManager> {
     }
 
     public static class QuartersSection {
+        @Key("town_trust_residents_only")
+        @Comment("Only town residents may be added to quarter-town trust. When enabled, trust is removed when a resident leaves or is purged.")
+        public boolean townTrustResidentsOnly = false;
         @Key("resident_permission_delay_seconds")
         @Comment({
                 "How long a player must belong to a town before Quarters considers them a resident for its permission checks",

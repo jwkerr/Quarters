@@ -1,12 +1,15 @@
 package au.lupine.quarters.listener;
 
 import au.lupine.quarters.api.manager.QuarterManager;
+import au.lupine.quarters.api.manager.TownMetadataManager;
+import au.lupine.quarters.api.manager.ConfigManager;
 import au.lupine.quarters.object.entity.Quarter;
 import au.lupine.quarters.object.state.FlagType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.event.ClickEvent;
 import com.palmergames.bukkit.towny.event.statusscreen.ResidentStatusScreenEvent;
 import com.palmergames.bukkit.towny.event.statusscreen.TownStatusScreenEvent;
 import com.palmergames.bukkit.towny.object.Town;
@@ -18,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * This class listens for Towny status screen events to add info about Quarters to them
@@ -45,8 +49,6 @@ public class StatusScreenListener implements Listener {
         Town town = event.getTown();
 
         List<Quarter> quarters = QuarterManager.getInstance().getQuarters(town);
-        if (quarters.isEmpty()) return;
-
         Map<String, Integer> numOfQuarters = new HashMap<>();
         numOfQuarters.put("Total", quarters.size());
         numOfQuarters.put("Embassies", (int) quarters.stream().filter(Quarter::isEmbassy).count());
@@ -64,9 +66,18 @@ public class StatusScreenListener implements Listener {
             );
         }
 
+        List<Component> trustedNames = new ArrayList<>();
+        for (UUID uuid : TownMetadataManager.getInstance().getQuarterTrusted(town)) {
+            trustedNames.add(ConfigManager.getFormattedName(uuid, Component.text(uuid.toString(), NamedTextColor.GRAY)));
+        }
+        hoverComponents.add(Component.text("Quarter trusted: ", NamedTextColor.DARK_GREEN)
+                .append(trustedNames.isEmpty() ? Component.text("None", NamedTextColor.GRAY)
+                        : Component.join(JoinConfiguration.separator(Component.text(", ", NamedTextColor.GRAY)), trustedNames)));
+
         Component hover = Component.join(JoinConfiguration.newlines(), hoverComponents);
 
         builder.hoverEvent(hover);
+        builder.clickEvent(ClickEvent.runCommand("/quarters:q list " + town.getName()));
 
         event.getStatusScreen().addComponentOf("Quarters_town_quarter_counts", builder.build());
     }

@@ -13,6 +13,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.object.Resident;
+import com.palmergames.bukkit.towny.object.Town;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import org.bukkit.command.CommandSender;
@@ -105,6 +106,10 @@ public abstract class CommandMethod {
 
     private boolean hasRequiredPermission(@NotNull CommandSender commandSender) {
         if (permission == null || commandSender.hasPermission(permission)) return true;
+        if (commandSender instanceof Player trustedPlayer && permission.startsWith("quarters.command.quarters.")) {
+            UUID uuid = trustedPlayer.getUniqueId();
+            if (TownyAPI.getInstance().getTowns().stream().anyMatch(town -> TownMetadataManager.getInstance().isQuarterTrusted(town, uuid))) return true;
+        }
         if (!(commandSender instanceof Player player) || !hasMayorPermBypass || !Quarters.getInstance().config().technical.doMayorsBypassCertainElevatedPerms) return false;
 
         Resident resident = TownyAPI.getInstance().getResident(player);
@@ -217,6 +222,12 @@ public abstract class CommandMethod {
         QuarterManager qm = QuarterManager.getInstance();
 
         return qm.getQuarter(player.getLocation());
+    }
+
+    protected @Nullable Town getCommandTown(@NotNull Player player) {
+        Town currentTown = TownyAPI.getInstance().getTown(player.getLocation());
+        if (currentTown != null && TownMetadataManager.getInstance().isQuarterTrusted(currentTown, player.getUniqueId())) return currentTown;
+        return TownyAPI.getInstance().getTown(player);
     }
 
     protected @NotNull CompletableFuture<Suggestions> suggestStrings(@NotNull SuggestionsBuilder builder, @NotNull String... suggestions) {

@@ -119,7 +119,7 @@ public final class HereMethod extends CommandMethod {
                 .append(Component.translatable(catKey(catMode, "colour_badge.hover"), NamedTextColor.GRAY))
         );
 
-        builder.clickEvent(ClickEvent.copyToClipboard("/q set colour " + colour.getRed() + " " + colour.getGreen() + " " + colour.getBlue()));
+        builder.clickEvent(ClickEvent.copyToClipboard("/q set colour " + r + " " + g + " " + b));
 
         return builder.build();
     }

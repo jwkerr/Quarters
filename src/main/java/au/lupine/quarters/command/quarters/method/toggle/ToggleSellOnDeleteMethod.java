@@ -21,7 +21,7 @@ public final class ToggleSellOnDeleteMethod extends CommandMethod {
     public void execute(@NotNull CommandSourceStack source) {
         Player player = getSenderAsPlayerOrThrow(source);
 
-        Town town = TownyAPI.getInstance().getTown(player);
+        Town town = getCommandTown(player);
         if (town == null) throw new CommandMethodException("quarters.command.feedback.not_part_of_town");
 
         TownMetadataManager tmm = TownMetadataManager.getInstance();

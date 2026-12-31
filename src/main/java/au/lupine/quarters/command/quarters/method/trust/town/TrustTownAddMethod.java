@@ -1,6 +1,8 @@
 package au.lupine.quarters.command.quarters.method.trust.town;
 
 import au.lupine.quarters.api.QuartersMessaging;
+import au.lupine.quarters.Quarters;
+import au.lupine.quarters.api.manager.TownMetadataManager;
 import au.lupine.quarters.object.base.CommandMethod;
 import au.lupine.quarters.object.entity.Quarter;
 import au.lupine.quarters.object.exception.CommandMethodException;
@@ -8,6 +10,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.object.Resident;
+import com.palmergames.bukkit.towny.object.Town;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.minimessage.translation.Argument;
@@ -39,11 +42,24 @@ public class TrustTownAddMethod extends CommandMethod {
 
     private void execute(@NotNull CommandSourceStack source, @NotNull String targetResidentName) {
         Player player = getSenderAsPlayerOrThrow(source);
-        Quarter quarter = getQuarterAtPlayerOrThrow(player);
+        Resident actor = TownyAPI.getInstance().getResident(player);
+        Town town = getCommandTown(player);
+        if (town == null || !town.getMayor().getUUID().equals(player.getUniqueId())
+                && !(actor != null && town.hasResident(actor) && player.hasPermission("quarters.landlord"))
+                && !TownMetadataManager.getInstance().isQuarterTrusted(town, player.getUniqueId()))
+            throw new CommandMethodException("quarters.command.feedback.no_action_permission");
 
         Resident resident = TownyAPI.getInstance().getResident(targetResidentName);
         if (resident == null || resident.isNPC()) throw new CommandMethodException("quarters.command.quarters.trust.feedback.player_not_found");
 
-        // TODO: Add functionality of adding quarter trust to town
+        if (Quarters.getInstance().config().quarters.townTrustResidentsOnly && !town.hasResident(resident))
+            throw new CommandMethodException("quarters.command.quarters.trust.town.feedback.not_resident");
+        TownMetadataManager manager = TownMetadataManager.getInstance();
+        List<UUID> trusted = manager.getQuarterTrusted(town);
+        if (trusted.contains(resident.getUUID())) throw new CommandMethodException("quarters.command.quarters.trust.town.feedback.already_trusted");
+        trusted.add(resident.getUUID());
+        manager.setQuarterTrusted(town, trusted);
+        QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.trust.town.feedback.added");
+        QuartersMessaging.sendCommandFeedbackToTown(town, player, "quarters.command.quarters.trust.town.add.feedback.town", player.getLocation(), Argument.string("player", resident.getName()));
     }
 }

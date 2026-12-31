@@ -26,7 +26,7 @@ public final class DeletePlotMethod extends CommandMethod {
     public void execute(@NotNull CommandSourceStack source) {
         Player player = getSenderAsPlayerOrThrow(source);
 
-        Town town = TownyAPI.getInstance().getTown(player);
+        Town town = getCommandTown(player);
         if (town == null) throw new CommandMethodException("quarters.command.feedback.not_part_of_town");
 
         TownBlock townBlock = TownyAPI.getInstance().getTownBlock(player);
@@ -35,6 +35,7 @@ public final class DeletePlotMethod extends CommandMethod {
         if (!town.equals(townBlock.getTownOrNull())) throw new CommandMethodException("quarters.command.quarters.delete.plot.feedback.townblock_not_in_town");
 
         List<Quarter> quarters = QuarterManager.getInstance().getQuarters(townBlock);
+        Town targetTown = town;
 
         Confirmation.runOnAccept(() -> {
             for (Quarter quarter : quarters) {
@@ -42,7 +43,7 @@ public final class DeletePlotMethod extends CommandMethod {
             }
 
             QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.delete.plot.feedback.success");
-            QuartersMessaging.sendCommandFeedbackToTown(town, player, "quarters.command.quarters.delete.plot.feedback.town", player.getLocation());
+            QuartersMessaging.sendCommandFeedbackToTown(targetTown, player, "quarters.command.quarters.delete.plot.feedback.town", player.getLocation());
         }).setTitle(QuartersMessaging.translate(player, "quarters.command.quarters.delete.plot.confirmation.title"))
                 .sendTo(player);
     }

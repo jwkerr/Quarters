@@ -32,7 +32,7 @@ public final class EditMergeMethod extends CommandMethod {
         Player player = getSenderAsPlayerOrThrow(source);
         Quarter currentQuarter = getQuarterAtPlayerOrThrow(player);
 
-        if (!currentQuarter.isPlayerInTown(player)) throw new CommandMethodException("quarters.command.feedback.quarter_not_part_of_your_town");
+        if (!currentQuarter.canManageTownQuarters(player)) throw new CommandMethodException("quarters.command.feedback.quarter_not_part_of_your_town");
 
         UUID playerUUID = player.getUniqueId();
         UUID firstQuarterUUID = PENDING_MERGES.get(playerUUID);

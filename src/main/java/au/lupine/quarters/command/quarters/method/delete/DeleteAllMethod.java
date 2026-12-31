@@ -6,7 +6,6 @@ import au.lupine.quarters.object.base.CommandMethod;
 import au.lupine.quarters.object.entity.Quarter;
 import au.lupine.quarters.object.exception.CommandMethodException;
 import au.lupine.quarters.object.state.QuarterDeleteCause;
-import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.confirmations.Confirmation;
 import com.palmergames.bukkit.towny.object.Town;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -24,16 +23,17 @@ public final class DeleteAllMethod extends CommandMethod {
     public void execute(@NotNull CommandSourceStack source) {
         Player player = getSenderAsPlayerOrThrow(source);
 
-        Town town = TownyAPI.getInstance().getTown(player);
+        Town town = getCommandTown(player);
         if (town == null) throw new CommandMethodException("quarters.command.feedback.not_part_of_town");
 
+        Town targetTown = town;
         Confirmation.runOnAccept(() -> {
-            for (Quarter quarter : QuarterManager.getInstance().getQuarters(town)) {
+            for (Quarter quarter : QuarterManager.getInstance().getQuarters(targetTown)) {
                 quarter.delete(source.getSender(), QuarterDeleteCause.DELETE_ALL_COMMAND);
             }
-            QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.delete.all.feedback.success", Argument.string("town", town.getName()));
-            QuartersMessaging.sendCommandFeedbackToTown(town, player, "quarters.command.quarters.delete.all.feedback.town", null, Argument.string("town", town.getName()));
-        }).setTitle(QuartersMessaging.translate(player, "quarters.command.quarters.delete.all.confirmation.title", Argument.string("town", town.getName())))
+            QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.delete.all.feedback.success", Argument.string("town", targetTown.getName()));
+            QuartersMessaging.sendCommandFeedbackToTown(targetTown, player, "quarters.command.quarters.delete.all.feedback.town", null, Argument.string("town", targetTown.getName()));
+        }).setTitle(QuartersMessaging.translate(player, "quarters.command.quarters.delete.all.confirmation.title", Argument.string("town", targetTown.getName())))
                 .sendTo(player);
     }
 }

@@ -38,7 +38,7 @@ public final class SetOwnerMethod extends CommandMethod {
         Player player = getSenderAsPlayerOrThrow(source);
         Quarter quarter = getQuarterAtPlayerOrThrow(player);
 
-        if (!quarter.isPlayerInTown(player)) throw new CommandMethodException("quarters.command.feedback.quarter_not_part_of_your_town");
+        if (!quarter.canManageTownQuarters(player)) throw new CommandMethodException("quarters.command.feedback.quarter_not_part_of_your_town");
         Double rentPrice = quarter.getRentPrice();
         if (rentPrice != null && rentPrice > 0) throw new CommandMethodException("quarters.command.quarters.set.owner.feedback.rented");
 

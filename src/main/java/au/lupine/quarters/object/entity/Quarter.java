@@ -161,6 +161,11 @@ public class Quarter extends TownyObject {
         return joinedTownAt <= System.currentTimeMillis() - delayMillis;
     }
 
+    /** Whether the player has town-scoped Quarters editing access. */
+    public boolean canManageTownQuarters(@NotNull Player player) {
+        return TownMetadataManager.getInstance().isQuarterTrusted(town, player.getUniqueId()) || isPlayerInTown(player);
+    }
+
     /**
      * @return True if the specified location is within this quarter's {@link org.bukkit.util.BoundingBox}
      */
@@ -196,6 +201,8 @@ public class Quarter extends TownyObject {
      */
     public boolean isLandlord(@NotNull Player player) {
         UUID uuid = player.getUniqueId();
+
+        if (TownMetadataManager.getInstance().isQuarterTrusted(town, uuid)) return true;
 
         if (town.getMayor().getUUID().equals(uuid)) return true;
 

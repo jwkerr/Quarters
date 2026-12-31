@@ -5,7 +5,9 @@ import au.lupine.quarters.object.base.CommandMethod;
 import au.lupine.quarters.object.entity.Quarter;
 import au.lupine.quarters.object.exception.CommandMethodException;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import org.bukkit.entity.Player;
@@ -41,10 +43,18 @@ public final class SetColourMethod extends CommandMethod {
 
     @Override
     public @NotNull LiteralArgumentBuilder<CommandSourceStack> build() {
-        return super.build()
-                .then(Commands.argument("colour", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestStrings(builder, COLOURS.keySet().toArray(String[]::new)))
-                        .executes(context -> run(context.getSource(), () -> execute(context.getSource(), context.getArgument("colour", String.class)))));
+        RequiredArgumentBuilder<CommandSourceStack, Integer> blue = Commands.argument("blue", IntegerArgumentType.integer(0, 255));
+        blue.executes(context -> run(context.getSource(), () -> executeRgb(context.getSource(),
+                context.getArgument("colour", String.class),
+                IntegerArgumentType.getInteger(context, "green"),
+                IntegerArgumentType.getInteger(context, "blue"))));
+        RequiredArgumentBuilder<CommandSourceStack, Integer> green = Commands.argument("green", IntegerArgumentType.integer(0, 255));
+        green.then(blue);
+        RequiredArgumentBuilder<CommandSourceStack, String> colour = Commands.argument("colour", StringArgumentType.word());
+        colour.suggests((context, builder) -> suggestStrings(builder, COLOURS.keySet().toArray(String[]::new)));
+        colour.executes(context -> run(context.getSource(), () -> execute(context.getSource(), context.getArgument("colour", String.class))));
+        colour.then(green);
+        return super.build().then(colour);
     }
 
     @Override
@@ -57,6 +67,17 @@ public final class SetColourMethod extends CommandMethod {
         if (colour == null) throw new CommandMethodException("quarters.command.feedback.invalid_argument");
 
         setColour(source, colour);
+    }
+
+    private void executeRgb(@NotNull CommandSourceStack source, @NotNull String redArgument, int green, int blue) {
+        int red;
+        try {
+            red = Integer.parseInt(redArgument);
+        } catch (NumberFormatException exception) {
+            throw new CommandMethodException("quarters.command.feedback.invalid_argument");
+        }
+        if (red < 0 || red > 255) throw new CommandMethodException("quarters.command.feedback.invalid_argument");
+        setColour(source, new Color(red, green, blue));
     }
 
     private void setColour(@NotNull CommandSourceStack source, @NotNull Color colour) {

@@ -31,12 +31,12 @@ public final class DeleteArgument extends CommandArgument {
     public void execute(@NotNull CommandSourceStack source) {
         Player player = getSenderAsPlayerOrThrow(source);
 
-        Town town = TownyAPI.getInstance().getTown(player);
+        Town town = getCommandTown(player);
         if (town == null) throw new CommandMethodException("quarters.command.feedback.not_part_of_town");
 
         Quarter quarter = getQuarterAtPlayerOrThrow(player);
 
-        if (!quarter.isPlayerInTown(player)) throw new CommandMethodException("quarters.command.feedback.quarter_not_part_of_your_town");
+        if (!quarter.getTown().equals(town)) throw new CommandMethodException("quarters.command.feedback.quarter_not_part_of_your_town");
 
         quarter.delete(source.getSender(), QuarterDeleteCause.DELETE_COMMAND);
 

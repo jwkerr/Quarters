@@ -5,6 +5,7 @@ import au.lupine.quarters.api.QuartersMessaging;
 import au.lupine.quarters.api.event.lifecycle.QuarterCreateEvent;
 import au.lupine.quarters.api.event.lifecycle.QuarterPreCreateEvent;
 import au.lupine.quarters.api.manager.QuarterManager;
+import au.lupine.quarters.api.manager.TownMetadataManager;
 import au.lupine.quarters.api.manager.SelectionManager;
 import au.lupine.quarters.object.base.CommandMethod;
 import au.lupine.quarters.object.entity.Cuboid;
@@ -56,7 +57,7 @@ public final class CreateMethod extends CommandMethod {
         Town town = TownyAPI.getInstance().getTown(cuboids.getFirst().getCornerOne());
         if (town == null) {
             validationErrors.add(new CommandMethodException("quarters.command.quarters.create.feedback.no_town"));
-        } else if (!town.hasResident(player)) {
+        } else if (!town.hasResident(player) && !TownMetadataManager.getInstance().isQuarterTrusted(town, player.getUniqueId())) {
             validationErrors.add(new CommandMethodException("quarters.command.quarters.create.feedback.not_in_town"));
         }
 
