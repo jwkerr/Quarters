@@ -26,14 +26,13 @@ public final class DeleteAllMethod extends CommandMethod {
         Town town = getCommandTown(player);
         if (town == null) throw new CommandMethodException("quarters.command.feedback.not_part_of_town");
 
-        Town targetTown = town;
         Confirmation.runOnAccept(() -> {
-            for (Quarter quarter : QuarterManager.getInstance().getQuarters(targetTown)) {
+            for (Quarter quarter : QuarterManager.getInstance().getQuarters(town)) {
                 quarter.delete(source.getSender(), QuarterDeleteCause.DELETE_ALL_COMMAND);
             }
-            QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.delete.all.feedback.success", Argument.string("town", targetTown.getName()));
-            QuartersMessaging.sendCommandFeedbackToTown(targetTown, player, "quarters.command.quarters.delete.all.feedback.town", null, Argument.string("town", targetTown.getName()));
-        }).setTitle(QuartersMessaging.translate(player, "quarters.command.quarters.delete.all.confirmation.title", Argument.string("town", targetTown.getName())))
+            QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.delete.all.feedback.success", Argument.string("town", town.getName()));
+            QuartersMessaging.sendCommandFeedbackToTown(town, player, "quarters.command.quarters.delete.all.feedback.town", null, Argument.string("town", town.getName()));
+        }).setTitle(QuartersMessaging.translate(player, "quarters.command.quarters.delete.all.confirmation.title", Argument.string("town", town.getName())))
                 .sendTo(player);
     }
 }

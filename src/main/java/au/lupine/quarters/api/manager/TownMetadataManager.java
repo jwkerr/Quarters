@@ -4,6 +4,8 @@ import au.lupine.quarters.object.base.MetadataManager;
 import au.lupine.quarters.Quarters;
 import au.lupine.quarters.object.entity.Quarter;
 import au.lupine.quarters.object.metadata.QuarterListDataField;
+import com.palmergames.bukkit.towny.TownyAPI;
+import com.palmergames.bukkit.towny.object.Resident;
 import com.palmergames.bukkit.towny.object.Town;
 import org.jetbrains.annotations.NotNull;
 
@@ -84,7 +86,7 @@ public final class TownMetadataManager extends MetadataManager<Town> {
 
     public boolean isQuarterTrusted(@NotNull Town town, @NotNull UUID uuid) {
         if (Quarters.getInstance().config().quarters.townTrustResidentsOnly) {
-            com.palmergames.bukkit.towny.object.Resident resident = com.palmergames.bukkit.towny.TownyAPI.getInstance().getResident(uuid);
+            Resident resident = TownyAPI.getInstance().getResident(uuid);
             if (resident == null || !town.hasResident(resident)) return false;
         }
         return getQuarterTrusted(town).contains(uuid);

@@ -161,7 +161,9 @@ public class Quarter extends TownyObject {
         return joinedTownAt <= System.currentTimeMillis() - delayMillis;
     }
 
-    /** Whether the player has town-scoped Quarters editing access. */
+    /**
+     * @return True if the player has town-level Quarters editing access
+     */
     public boolean canManageTownQuarters(@NotNull Player player) {
         return TownMetadataManager.getInstance().isQuarterTrusted(town, player.getUniqueId()) || isPlayerInTown(player);
     }

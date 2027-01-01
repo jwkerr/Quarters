@@ -59,7 +59,7 @@ public class TrustTownAddMethod extends CommandMethod {
         if (trusted.contains(resident.getUUID())) throw new CommandMethodException("quarters.command.quarters.trust.town.feedback.already_trusted");
         trusted.add(resident.getUUID());
         manager.setQuarterTrusted(town, trusted);
-        QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.trust.town.feedback.added");
+        QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.trust.town.feedback.added", Argument.string("player", resident.getName()));
         QuartersMessaging.sendCommandFeedbackToTown(town, player, "quarters.command.quarters.trust.town.add.feedback.town", player.getLocation(), Argument.string("player", resident.getName()));
     }
 }

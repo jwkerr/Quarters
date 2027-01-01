@@ -45,6 +45,7 @@ public class QuarterIntegrityListener implements Listener {
 
     @EventHandler
     public void onResidentPurge(@NotNull DeletePlayerEvent event) {
+        // TODO: This could possibly be a config later to let the server choose if they also want to purge quarter-town trusts.
         if (!Quarters.getInstance().config().quarters.townTrustResidentsOnly) return;
         for (Town town : TownyAPI.getInstance().getTowns()) removeTownTrust(town, event.getPlayerUUID());
     }

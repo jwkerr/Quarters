@@ -1,6 +1,7 @@
 package au.lupine.quarters.command.quarters.method;
 
 import au.lupine.quarters.api.QuartersMessaging;
+import au.lupine.quarters.api.QuarterColours;
 import au.lupine.quarters.api.manager.ConfigManager;
 import au.lupine.quarters.object.base.CommandMethod;
 import au.lupine.quarters.object.entity.Quarter;
@@ -119,7 +120,7 @@ public final class HereMethod extends CommandMethod {
                 .append(Component.translatable(catKey(catMode, "colour_badge.hover"), NamedTextColor.GRAY))
         );
 
-        builder.clickEvent(ClickEvent.copyToClipboard("/q set colour " + r + " " + g + " " + b));
+        builder.clickEvent(ClickEvent.copyToClipboard("/q set colour " + QuarterColours.closestName(colour)));
 
         return builder.build();
     }

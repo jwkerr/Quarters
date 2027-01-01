@@ -46,7 +46,7 @@ public final class TrustTownRemoveMethod extends CommandMethod {
         List<UUID> trusted = manager.getQuarterTrusted(town);
         if (!trusted.remove(resident.getUUID())) throw new CommandMethodException("quarters.command.quarters.trust.town.feedback.not_trusted");
         manager.setQuarterTrusted(town, trusted);
-        QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.trust.town.feedback.removed");
+        QuartersMessaging.sendSuccessMessage(player, "quarters.command.quarters.trust.town.feedback.removed", Argument.string("player", resident.getName()));
         QuartersMessaging.sendCommandFeedbackToTown(town, player, "quarters.command.quarters.trust.town.remove.feedback.town", player.getLocation(), Argument.string("player", resident.getName()));
     }
 }
