@@ -2,6 +2,7 @@ package au.lupine.quarters.command.quarters.method.toggle;
 
 import au.lupine.quarters.Quarters;
 import au.lupine.quarters.api.QuartersMessaging;
+import au.lupine.quarters.api.manager.TownMetadataManager;
 import au.lupine.quarters.object.base.CommandMethod;
 import au.lupine.quarters.object.entity.Quarter;
 import au.lupine.quarters.object.exception.CommandMethodException;
@@ -48,7 +49,8 @@ public final class ToggleFlagMethod extends CommandMethod {
         }
 
         if (!quarter.isFlagAllowed(flag)) throw new CommandMethodException("quarters.command.quarters.toggle.flag.feedback.disabled");
-        if (!source.getSender().hasPermission("quarters.command.quarters.toggle." + flag.getLowerCase()))
+        if (!source.getSender().hasPermission("quarters.command.quarters.toggle." + flag.getLowerCase())
+                && !TownMetadataManager.getInstance().isQuarterTrusted(quarter.getTown(), player.getUniqueId()))
             throw new CommandMethodException("quarters.command.feedback.no_method_permission");
 
         if (flag == FlagType.PVP && quarter.getPlayersInsideBounds().stream().anyMatch(inside -> !inside.equals(player)))

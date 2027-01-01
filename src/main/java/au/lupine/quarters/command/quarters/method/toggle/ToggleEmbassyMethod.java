@@ -19,7 +19,7 @@ public final class ToggleEmbassyMethod extends CommandMethod {
         Player player = getSenderAsPlayerOrThrow(source);
         Quarter quarter = getQuarterAtPlayerOrThrow(player);
 
-        if (!quarter.isPlayerInTown(player)) throw new CommandMethodException("quarters.command.feedback.quarter_not_part_of_your_town");
+        if (!quarter.canManageTownQuarters(player)) throw new CommandMethodException("quarters.command.feedback.quarter_not_part_of_your_town");
 
         quarter.setEmbassy(!quarter.isEmbassy());
         quarter.save();

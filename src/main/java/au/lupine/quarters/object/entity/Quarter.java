@@ -106,7 +106,7 @@ public class Quarter extends TownyObject {
      * Permanently delete this quarter from the town's metadata
      * @param sender The person who caused/requested to delete the quarter. Null if no person was involved, e.g. unclaiming the plot.
      * @param cause The cause of deleting the quarter.
-     * @return True if the delete was successful.
+     * @return True if the deletion was successful.
      */
     public boolean delete(@Nullable CommandSender sender, @NotNull QuarterDeleteCause cause) {
         QuarterManager qm = QuarterManager.getInstance();
@@ -114,7 +114,6 @@ public class Quarter extends TownyObject {
         List<Quarter> quarters = qm.getQuarters(town);
         if (!quarters.contains(this)) return false;
 
-        // TODO: If the quarter is caught by an external plugin and kept a reference to this object, the garbage collector won't delete it, causing a memory leak.
         QuarterPreDeleteEvent preDeleteEvent = new QuarterPreDeleteEvent(sender, this, cause);
         preDeleteEvent.callEvent();
         if (preDeleteEvent.isCancelled()) {
@@ -163,6 +162,13 @@ public class Quarter extends TownyObject {
     }
 
     /**
+     * @return True if the player has town-level Quarters editing access
+     */
+    public boolean canManageTownQuarters(@NotNull Player player) {
+        return TownMetadataManager.getInstance().isQuarterTrusted(town, player.getUniqueId()) || isPlayerInTown(player);
+    }
+
+    /**
      * @return True if the specified location is within this quarter's {@link org.bukkit.util.BoundingBox}
      */
     public boolean isLocationInsideBounds(@NotNull Location location) {
@@ -198,6 +204,8 @@ public class Quarter extends TownyObject {
     public boolean isLandlord(@NotNull Player player) {
         UUID uuid = player.getUniqueId();
 
+        if (TownMetadataManager.getInstance().isQuarterTrusted(town, uuid)) return true;
+
         if (town.getMayor().getUUID().equals(uuid)) return true;
 
         Resident resident = TownyAPI.getInstance().getResident(player);
@@ -221,7 +229,7 @@ public class Quarter extends TownyObject {
     }
 
     public @NotNull Location getFirstCornerOfFirstCuboid() {
-        return cuboids.get(0).getCornerOne();
+        return cuboids.getFirst().getCornerOne();
     }
 
     /**

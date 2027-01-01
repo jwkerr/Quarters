@@ -28,7 +28,7 @@ public final class TrustAddMethod extends CommandMethod {
     public @NotNull LiteralArgumentBuilder<CommandSourceStack> build() {
         return super.build()
                 .then(Commands.argument("player", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestStrings(builder, Bukkit.getOnlinePlayers().stream().map(player -> player.getName()).toArray(String[]::new)))
+                        .suggests((context, builder) -> suggestStrings(builder, Bukkit.getOnlinePlayers().stream().map(Player::getName).toArray(String[]::new)))
                         .executes(context -> run(context.getSource(), () -> execute(context.getSource(), context.getArgument("player", String.class)))));
     }
 

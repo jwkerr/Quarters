@@ -1,10 +1,14 @@
 package au.lupine.quarters.listener;
 
+import au.lupine.quarters.Quarters;
 import au.lupine.quarters.api.manager.QuarterManager;
+import au.lupine.quarters.api.manager.TownMetadataManager;
 import au.lupine.quarters.object.entity.Quarter;
 import au.lupine.quarters.object.state.QuarterDeleteCause;
 import com.palmergames.bukkit.towny.TownyMessaging;
 import com.palmergames.bukkit.towny.event.TownRemoveResidentEvent;
+import com.palmergames.bukkit.towny.event.DeletePlayerEvent;
+import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.event.plot.changeowner.PlotPreClaimEvent;
 import com.palmergames.bukkit.towny.event.resident.NewResidentEvent;
 import com.palmergames.bukkit.towny.event.town.TownUnclaimEvent;
@@ -27,12 +31,29 @@ public class QuarterIntegrityListener implements Listener {
         Town town = event.getTown();
         Resident resident = event.getResident();
 
+        if (Quarters.getInstance().config().quarters.townTrustResidentsOnly) {
+            removeTownTrust(town, resident.getUUID());
+        }
+
         for (Quarter quarter : QuarterManager.getInstance().getQuarters(town)) {
             if (quarter.isResidentOwner(resident) && !quarter.isEmbassy()) {
                 // Remove their ownership if it's not an embassy
                 quarter.evictOwner();
             }
         }
+    }
+
+    @EventHandler
+    public void onResidentPurge(@NotNull DeletePlayerEvent event) {
+        // TODO: This could possibly be a config later to let the server choose if they also want to purge quarter-town trusts.
+        if (!Quarters.getInstance().config().quarters.townTrustResidentsOnly) return;
+        for (Town town : TownyAPI.getInstance().getTowns()) removeTownTrust(town, event.getPlayerUUID());
+    }
+
+    private void removeTownTrust(@NotNull Town town, @NotNull UUID uuid) {
+        TownMetadataManager manager = TownMetadataManager.getInstance();
+        List<UUID> trusted = manager.getQuarterTrusted(town);
+        if (trusted.remove(uuid)) manager.setQuarterTrusted(town, trusted);
     }
 
     @EventHandler

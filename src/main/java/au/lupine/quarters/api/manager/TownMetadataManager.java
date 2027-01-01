@@ -1,12 +1,18 @@
 package au.lupine.quarters.api.manager;
 
 import au.lupine.quarters.object.base.MetadataManager;
+import au.lupine.quarters.Quarters;
 import au.lupine.quarters.object.entity.Quarter;
 import au.lupine.quarters.object.metadata.QuarterListDataField;
+import com.palmergames.bukkit.towny.TownyAPI;
+import com.palmergames.bukkit.towny.object.Resident;
 import com.palmergames.bukkit.towny.object.Town;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class TownMetadataManager extends MetadataManager<Town> {
@@ -18,6 +24,7 @@ public final class TownMetadataManager extends MetadataManager<Town> {
     public static final String DEFAULT_RENT_PRICE_KEY = METADATA_PREFIX + "default_rent_price";
     public static final String SELL_ON_DELETE_KEY = METADATA_PREFIX + "sell_on_delete";
     public static final String RESIDENT_PERMISSION_DELAY_ENABLED_KEY = METADATA_PREFIX + "resident_permission_delay_enabled";
+    public static final String QUARTER_TRUSTED_KEY = METADATA_PREFIX + "quarter_trusted";
 
     private TownMetadataManager() {}
 
@@ -64,6 +71,25 @@ public final class TownMetadataManager extends MetadataManager<Town> {
 
     public boolean isResidentPermissionDelayEnabled(@NotNull Town town) {
         return getMetadataAsBoolean(town, RESIDENT_PERMISSION_DELAY_ENABLED_KEY);
+    }
+
+    public @NotNull List<UUID> getQuarterTrusted(@NotNull Town town) {
+        String value = getMetadataAsString(town, QUARTER_TRUSTED_KEY, "");
+        if (value.isEmpty()) return new ArrayList<>();
+        return new ArrayList<>(Arrays.stream(value.split(",")).map(UUID::fromString).toList());
+    }
+
+    public void setQuarterTrusted(@NotNull Town town, @NotNull List<UUID> trusted) {
+        setMetadataAsString(town, QUARTER_TRUSTED_KEY,
+                String.join(",", trusted.stream().map(UUID::toString).toList()));
+    }
+
+    public boolean isQuarterTrusted(@NotNull Town town, @NotNull UUID uuid) {
+        if (Quarters.getInstance().config().quarters.townTrustResidentsOnly) {
+            Resident resident = TownyAPI.getInstance().getResident(uuid);
+            if (resident == null || !town.hasResident(resident)) return false;
+        }
+        return getQuarterTrusted(town).contains(uuid);
     }
 
     private void setMetadataAsQuarterList(@NotNull Town town, @NotNull String key, List<Quarter> value) {

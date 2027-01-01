@@ -36,7 +36,7 @@ public final class SetDefaultSellPriceMethod extends CommandMethod {
     private void execute(@NotNull CommandSourceStack source, double price) {
         Player player = getSenderAsPlayerOrThrow(source);
 
-        Town town = TownyAPI.getInstance().getTown(player);
+        Town town = getCommandTown(player);
         if (town == null) throw new CommandMethodException("quarters.command.feedback.not_part_of_town");
 
         if (price < 0) throw new CommandMethodException("quarters.command.feedback.price_not_negative");

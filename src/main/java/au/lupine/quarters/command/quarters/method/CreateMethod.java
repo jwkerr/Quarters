@@ -5,6 +5,7 @@ import au.lupine.quarters.api.QuartersMessaging;
 import au.lupine.quarters.api.event.lifecycle.QuarterCreateEvent;
 import au.lupine.quarters.api.event.lifecycle.QuarterPreCreateEvent;
 import au.lupine.quarters.api.manager.QuarterManager;
+import au.lupine.quarters.api.manager.TownMetadataManager;
 import au.lupine.quarters.api.manager.SelectionManager;
 import au.lupine.quarters.object.base.CommandMethod;
 import au.lupine.quarters.object.entity.Cuboid;
@@ -16,7 +17,6 @@ import com.palmergames.bukkit.towny.TownyAPI;
 import com.palmergames.bukkit.towny.object.Resident;
 import com.palmergames.bukkit.towny.object.Town;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.translation.Argument;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -57,7 +57,7 @@ public final class CreateMethod extends CommandMethod {
         Town town = TownyAPI.getInstance().getTown(cuboids.getFirst().getCornerOne());
         if (town == null) {
             validationErrors.add(new CommandMethodException("quarters.command.quarters.create.feedback.no_town"));
-        } else if (!town.hasResident(player)) {
+        } else if (!town.hasResident(player) && !TownMetadataManager.getInstance().isQuarterTrusted(town, player.getUniqueId())) {
             validationErrors.add(new CommandMethodException("quarters.command.quarters.create.feedback.not_in_town"));
         }
 
@@ -97,6 +97,7 @@ public final class CreateMethod extends CommandMethod {
 
         if (!validationErrors.isEmpty()) throw new MultiCommandMethodException(validationErrors);
 
+        // FIXME: Check if this can hurt "Argument 'town' might be null"
         Quarter quarter = new Quarter(town, cuboids, player.getUniqueId());
 
         quarter.save();

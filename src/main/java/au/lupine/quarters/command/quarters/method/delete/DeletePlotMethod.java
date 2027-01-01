@@ -26,7 +26,7 @@ public final class DeletePlotMethod extends CommandMethod {
     public void execute(@NotNull CommandSourceStack source) {
         Player player = getSenderAsPlayerOrThrow(source);
 
-        Town town = TownyAPI.getInstance().getTown(player);
+        Town town = getCommandTown(player);
         if (town == null) throw new CommandMethodException("quarters.command.feedback.not_part_of_town");
 
         TownBlock townBlock = TownyAPI.getInstance().getTownBlock(player);

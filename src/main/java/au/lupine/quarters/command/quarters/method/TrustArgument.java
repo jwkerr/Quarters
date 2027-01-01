@@ -3,6 +3,7 @@ package au.lupine.quarters.command.quarters.method;
 import au.lupine.quarters.command.quarters.method.trust.TrustAddMethod;
 import au.lupine.quarters.command.quarters.method.trust.TrustClearMethod;
 import au.lupine.quarters.command.quarters.method.trust.TrustRemoveMethod;
+import au.lupine.quarters.command.quarters.method.trust.TrustTownArgument;
 import au.lupine.quarters.object.base.CommandArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -19,6 +20,7 @@ public final class TrustArgument extends CommandArgument {
         return super.build()
                 .then(new TrustAddMethod().build())
                 .then(new TrustClearMethod().build())
-                .then(new TrustRemoveMethod().build());
+                .then(new TrustRemoveMethod().build())
+                .then(new TrustTownArgument().build());
     }
 }

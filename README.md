@@ -13,6 +13,47 @@ While a player is holding the wand item, both their currently selected area and 
 
 ![2023-10-21_17.34.33.png](images/2023-10-21_17.34.33.png)
 
+## How to set up
+
+### 1. Download the plugin
+
+Download the plugin from [Modrinth](https://modrinth.com/plugin/quarters) or compile from the source code. Add the jar to your `/plugins` folder and (re)start the server.
+
+### 2. Setting the base permissions
+
+In Towny's permission config (`/plugins/Towny/settings/townyperms.yml`), scroll to the `mayor` rank and add these permissions. You can also add them to any custom town rank that would require having those permissions.
+```yaml
+  - quarters.command.quarters.*
+  - quarters.landlord
+```
+
+*This allows anyone with the permission/rank to create, delete, update, ... quarters. Only want specific actions? Specify sub-permissions.*
+
+Reload Towny to apply changes made to its config:
+```txt
+/ta reload all
+```
+
+### 3. Enabling opt-in features
+
+Not all features of Quarters are enabled by default to avoid immediate unwanted functionalities. Something not listed or unclear? Join our Discord server and as one of the developers: <https://discord.gg/jSpJAz5udA>
+
+#### PVP Quarters
+
+Pvp quarters can be compared with Towny's arena plots, but on Quarter level. This is disabled by default because **players can abuse this to create spawn traps**.
+
+**To enable:**
+1. Go to Quarter's config.yml and set `quarters.allowed_flags.PVP` to `true`.
+2. Reload using `/qa reload config`.
+
+#### Tax on rent
+
+Tax can be compared with Towny's town/plot tax, but on Quarter level. This is disabled by default because most servers don't want it to be a thing. Tax is based on the price of rent.
+
+**To enable:**
+1. Go to Quarter's config.yml and set `quarters.rent_settings.tax` to any value above 0.
+2. Reload using `/qa reload config`.
+
 ## Developer API
 
 To modify Quarter's behaviour, you can hook into our Bukkit events.

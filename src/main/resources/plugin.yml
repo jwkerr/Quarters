@@ -299,6 +299,8 @@ permissions:
       quarters.command.quarters.trust.add: true
       quarters.command.quarters.trust.clear: true
       quarters.command.quarters.trust.remove: true
+      quarters.command.quarters.trust.town: true
+      quarters.command.quarters.trust.town.*: true
 
   quarters.command.quarters.trust.add:
     default: true
@@ -308,6 +310,25 @@ permissions:
 
   quarters.command.quarters.trust.remove:
     default: true
+
+  quarters.command.quarters.trust.town:
+    default: true
+
+  quarters.command.quarters.trust.town.*:
+    default: false
+    children:
+      quarters.command.quarters.trust.town.add: true
+      quarters.command.quarters.trust.town.clear: true
+      quarters.command.quarters.trust.town.remove: true
+
+  quarters.command.quarters.trust.town.add:
+    default: false
+
+  quarters.command.quarters.trust.town.clear:
+    default: false
+
+  quarters.command.quarters.trust.town.remove:
+    default: false
 
   quarters.command.quarters.unclaim:
     default: true

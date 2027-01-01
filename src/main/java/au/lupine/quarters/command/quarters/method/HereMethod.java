@@ -1,6 +1,7 @@
 package au.lupine.quarters.command.quarters.method;
 
 import au.lupine.quarters.api.QuartersMessaging;
+import au.lupine.quarters.api.QuarterColours;
 import au.lupine.quarters.api.manager.ConfigManager;
 import au.lupine.quarters.object.base.CommandMethod;
 import au.lupine.quarters.object.entity.Quarter;
@@ -119,7 +120,7 @@ public final class HereMethod extends CommandMethod {
                 .append(Component.translatable(catKey(catMode, "colour_badge.hover"), NamedTextColor.GRAY))
         );
 
-        builder.clickEvent(ClickEvent.copyToClipboard("/q set colour " + colour.getRed() + " " + colour.getGreen() + " " + colour.getBlue()));
+        builder.clickEvent(ClickEvent.copyToClipboard("/q set colour " + QuarterColours.closestName(colour)));
 
         return builder.build();
     }
@@ -157,7 +158,7 @@ public final class HereMethod extends CommandMethod {
         return builder.build();
     }
 
-    private Component getPriceComponent(Quarter quarter, boolean catMode) {
+    private @NotNull Component getPriceComponent(@NotNull Quarter quarter, boolean catMode) {
         String string;
         Double price = quarter.getPrice();
 
@@ -171,11 +172,8 @@ public final class HereMethod extends CommandMethod {
 
         TextComponent.Builder builder = Component.text();
         builder.append(price == 0 ? Component.translatable(string, NamedTextColor.GRAY) : Component.text(string, NamedTextColor.GRAY));
-
-        if (price != null) {
-            builder.hoverEvent(Component.translatable(catKey(catMode, "price.hover"), NamedTextColor.GRAY));
-            builder.clickEvent(ClickEvent.runCommand("/quarters:q claim " + quarter.getUUID()));
-        }
+        builder.hoverEvent(Component.translatable(catKey(catMode, "price.hover"), NamedTextColor.GRAY));
+        builder.clickEvent(ClickEvent.runCommand("/quarters:q claim " + quarter.getUUID()));
 
         return builder.build();
     }
