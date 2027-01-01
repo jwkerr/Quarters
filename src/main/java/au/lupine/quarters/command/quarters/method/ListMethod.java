@@ -66,6 +66,9 @@ public final class ListMethod extends CommandMethod {
                 .suggests((context, builder) -> suggestFilters(builder))
                 .executes(context -> run(context.getSource(), () ->
                         show(context.getSource(), getListSortType(context), null, 1)))
+                .then(Commands.literal("page").then(Commands.argument("page", IntegerArgumentType.integer(1))
+                        .executes(context -> run(context.getSource(), () ->
+                                show(context.getSource(), getListSortType(context), null, IntegerArgumentType.getInteger(context, "page"))))))
                 .then(townArgument(this::getListSortType));
     }
 
@@ -97,8 +100,8 @@ public final class ListMethod extends CommandMethod {
 
     private void show(@NotNull CommandSourceStack source, @NotNull ListSortType sort, @Nullable String townName, int page) {
         Player player = getSenderAsPlayerOrThrow(source);
-        Town town = resolveTown(player, townName);
-        List<Quarter> quarters = getQuarters(town, sort);
+        Town town = sort == ListSortType.OWNED && townName == null ? null : resolveTown(player, townName);
+        List<Quarter> quarters = getQuarters(player, town, sort);
 
         int pages = getPageCount(quarters.size());
         validatePage(page, pages);
@@ -127,15 +130,19 @@ public final class ListMethod extends CommandMethod {
         throw new CommandMethodException("quarters.command.quarters.list.town_not_found", Argument.string("name", townName));
     }
 
-    private @NotNull List<Quarter> getQuarters(@NotNull Town town, @NotNull ListSortType sort) {
-        List<Quarter> quarters = QuarterManager.getInstance()
-                .getQuarters(town)
+    private @NotNull List<Quarter> getQuarters(@NotNull Player player, @Nullable Town town, @NotNull ListSortType sort) {
+        List<Quarter> source = sort == ListSortType.OWNED
+                ? QuarterManager.getInstance().getQuarters(player)
+                : QuarterManager.getInstance().getQuarters(java.util.Objects.requireNonNull(town));
+        List<Quarter> quarters = source
                 .stream()
+                .filter(quarter -> town == null || quarter.getTown().equals(town))
                 .filter(sort.getFilter())
                 .sorted(sort.getComparator())
                 .toList();
 
         if (quarters.isEmpty()) {
+            if (town == null) throw new CommandMethodException("quarters.command.quarters.list.no_owned_quarters");
             throw new CommandMethodException("quarters.command.quarters.list.no_quarters", Argument.string("town", town.getName()), Argument.string("filter", sort.getId()));
         }
 
@@ -159,19 +166,30 @@ public final class ListMethod extends CommandMethod {
         return quarters.subList(first, last);
     }
 
-    private @NotNull Component createHeader(@NotNull Town town, @NotNull ListSortType sort, int total, int page, int pages) {
-        return Component.translatable("quarters.command.quarters.list.title",
+    private @NotNull Component createHeader(@Nullable Town town, @NotNull ListSortType sort, int total, int page, int pages) {
+        Component title = sort == ListSortType.OWNED
+                ? Component.translatable("quarters.command.quarters.list.owned.title",
+                        TextColor.color(QuartersMessaging.PLUGIN_COLOUR.getRGB()))
+                        .append(town == null ? Component.empty() : Component.text(" - " + town.getName(), NamedTextColor.GRAY))
+                : Component.translatable("quarters.command.quarters.list.title",
                         TextColor.color(QuartersMessaging.PLUGIN_COLOUR.getRGB()),
                         Argument.string("town", town.getName()),
                         Argument.string("filter", sort.getId())
-                )
-                .append(Component.text(" (" + total + ")", NamedTextColor.GRAY))
+                );
+
+        // Don't need to add the count of quarters if there is only 1
+        if (total > 1) title = title.append(Component.text(" (" + total + ")", NamedTextColor.GRAY));
+
+        // Don't need to add page count if there is only 1 page
+        if (pages > 1) title = title
                 .appendSpace()
                 .append(Component.translatable("quarters.command.quarters.list.page",
                         NamedTextColor.GRAY,
                         Argument.numeric("current_page", page),
                         Argument.numeric("max_page", pages)
                 ));
+
+        return title;
     }
 
     private @NotNull Component createEntry(@NotNull Quarter quarter, @NotNull ListSortType sort) {
@@ -184,6 +202,12 @@ public final class ListMethod extends CommandMethod {
                     "quarters.command.quarters.here.label.embassy",
                     NamedTextColor.AQUA
             )));
+
+        if (sort == ListSortType.OWNED) {
+            entry = entry.append(Component.text(" - ", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(quarter.getTown().getName(), NamedTextColor.GRAY)
+                            .clickEvent(ClickEvent.runCommand("/towny:town " + quarter.getTown().getName())));
+        }
 
         Component metric = createMetric(quarter, sort);
 
@@ -241,7 +265,7 @@ public final class ListMethod extends CommandMethod {
         );
     }
 
-    private @NotNull Component createNavigation(@NotNull Town town, @NotNull ListSortType sort, int page, int pages) {
+    private @NotNull Component createNavigation(@Nullable Town town, @NotNull ListSortType sort, int page, int pages) {
         Component navigation = Component.empty();
 
         if (page > 1) {
@@ -265,9 +289,9 @@ public final class ListMethod extends CommandMethod {
         return navigation;
     }
 
-    private @NotNull Component createNavigationButton(@NotNull String key, @NotNull Town town, @NotNull ListSortType sort, int page) {
+    private @NotNull Component createNavigationButton(@NotNull String key, @Nullable Town town, @NotNull ListSortType sort, int page) {
         String path = "/quarters:q list" + (sort == ListSortType.ALL ? "" : " by " + sort.getId());
-        String command = path + " " + town.getName() + " " + page;
+        String command = town == null ? path + " page " + page : path + " " + town.getName() + " " + page;
         return translate(key, NamedTextColor.YELLOW).clickEvent(ClickEvent.runCommand(command));
     }
 

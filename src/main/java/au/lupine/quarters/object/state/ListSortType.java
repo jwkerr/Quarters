@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 public enum ListSortType {
 
     ALL(),
+    OWNED(),
     FORSALE(Quarter::isForSale, Comparator.comparing(Quarter::getPrice, Comparator.nullsLast(Comparator.naturalOrder()))),
     EMBASSY(Quarter::isEmbassy),
     CREATED(Comparator.comparingLong(Quarter::getRegistered)),
