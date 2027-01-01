@@ -228,6 +228,7 @@ permissions:
       quarters.command.quarters.toggle.constantoutlines: true
       quarters.command.quarters.toggle.embassy: true
       quarters.command.quarters.toggle.entrynotifications: true
+      quarters.command.quarters.toggle.entryonlyname: true
       quarters.command.quarters.toggle.glow: true
       quarters.command.quarters.toggle.glowvisibility: true
       quarters.command.quarters.toggle.residentdelay: true
@@ -249,6 +250,9 @@ permissions:
     default: false
 
   quarters.command.quarters.toggle.entrynotifications:
+    default: true
+
+  quarters.command.quarters.toggle.entryonlyname:
     default: true
 
   quarters.command.quarters.toggle.glow:

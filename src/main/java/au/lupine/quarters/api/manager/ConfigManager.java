@@ -149,6 +149,15 @@ public class ConfigManager extends ConfigurablePojo<ConfigManager> {
         @Comment("Configure this to change the default quarter entry notification type")
         public @NotNull EntryNotificationType defaultQuarterEntryNotificationType = EntryNotificationType.ACTION_BAR;
 
+        @Key("quarter_entry_only_name_on_by_default")
+        @Comment({
+                "If set to true, players will have to opt in to quarter entry only name",
+                "This will only show the name of the quarter in entry notifications",
+                "Can be used to only display the name of the quarter for aesthetics",
+                "This hides: owner of quarter, price of quarter and if it's a PVP quarter"
+        })
+        public boolean quarterEntryOnlyNameOnByDefault = false;
+
         @Key("name_adjectives")
         @Comment("Adjectives used when generating a random quarter name")
         public @NotNull List<String> nameAdjectives = List.of(

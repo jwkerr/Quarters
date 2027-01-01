@@ -120,19 +120,23 @@ public class QuarterEntryListener implements Listener {
         Component name = Component.text(quarter.getName(), TextColor.color(quarter.getDisplayColour().getRGB())).clickEvent(ClickEvent.runCommand("/quarters:q here " + quarter.getUUID()));
         Component owner = quarter.hasOwner() ? ConfigManager.getFormattedName(quarter.getOwner(), Component.empty()) : Component.translatable("quarters.quarter.owner.unowned", NamedTextColor.GRAY);
         components.add(name);
-        components.add(owner);
 
-        if (quarter.isForSale()) {
-            Component price = QuartersMessaging.OPEN_SQUARE_BRACKET
-                    .append(Component.text(TownyEconomyHandler.getFormattedBalance(quarter.getPrice()), NamedTextColor.GRAY))
-                    .append(QuartersMessaging.CLOSED_SQUARE_BRACKET)
-                    .hoverEvent(Component.translatable("quarters.quarter.price.hover.claim", NamedTextColor.GRAY))
-                    .clickEvent(ClickEvent.runCommand("/quarters:q claim " + quarter.getUUID()));
+        // Only show the name when the player has this enabled
+        if (!ResidentMetadataManager.getInstance().hasEntryOnlyName(resident)) {
+            components.add(owner);
 
-            components.add(price);
+            if (quarter.isForSale()) {
+                Component price = QuartersMessaging.OPEN_SQUARE_BRACKET
+                        .append(Component.text(TownyEconomyHandler.getFormattedBalance(quarter.getPrice()), NamedTextColor.GRAY))
+                        .append(QuartersMessaging.CLOSED_SQUARE_BRACKET)
+                        .hoverEvent(Component.translatable("quarters.quarter.price.hover.claim", NamedTextColor.GRAY))
+                        .clickEvent(ClickEvent.runCommand("/quarters:q claim " + quarter.getUUID()));
+
+                components.add(price);
+            }
+
+            if (quarter.hasFlag(FlagType.PVP)) components.add(Component.text("[" + FlagType.PVP.getCommonName() + "]", NamedTextColor.RED));
         }
-
-        if (quarter.hasFlag(FlagType.PVP)) components.add(Component.text("[" + FlagType.PVP.getCommonName() + "]", NamedTextColor.RED));
 
         Player player = resident.getPlayer();
         if (player == null) return;

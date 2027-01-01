@@ -1,13 +1,6 @@
 package au.lupine.quarters.command.quarters.method;
 
-import au.lupine.quarters.command.quarters.method.toggle.ToggleConstantOutlinesMethod;
-import au.lupine.quarters.command.quarters.method.toggle.ToggleEmbassyMethod;
-import au.lupine.quarters.command.quarters.method.toggle.ToggleEntryNotificationsMethod;
-import au.lupine.quarters.command.quarters.method.toggle.ToggleFlagMethod;
-import au.lupine.quarters.command.quarters.method.toggle.ToggleGlowMethod;
-import au.lupine.quarters.command.quarters.method.toggle.ToggleGlowVisibilityMethod;
-import au.lupine.quarters.command.quarters.method.toggle.ToggleResidentPermissionDelayMethod;
-import au.lupine.quarters.command.quarters.method.toggle.ToggleSellOnDeleteMethod;
+import au.lupine.quarters.command.quarters.method.toggle.*;
 import au.lupine.quarters.object.base.CommandArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -25,6 +18,7 @@ public final class ToggleArgument extends CommandArgument {
                 .then(new ToggleConstantOutlinesMethod().build())
                 .then(new ToggleEmbassyMethod().build())
                 .then(new ToggleEntryNotificationsMethod().build())
+                .then(new ToggleEntryOnlyNameMethod().build())
                 .then(new ToggleFlagMethod().buildArgument())
                 .then(new ToggleGlowMethod().build())
                 .then(new ToggleGlowVisibilityMethod().build())

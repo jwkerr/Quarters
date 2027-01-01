@@ -12,6 +12,7 @@ public final class ResidentMetadataManager extends MetadataManager<Resident> {
 
     public static final String HAS_ENTRY_NOTIFICATIONS_KEY = METADATA_PREFIX + "has_entry_notifications";
     public static final String ENTRY_NOTIFICATION_TYPE_KEY = METADATA_PREFIX + "entry_notification_type";
+    public static final String HAS_ENTRY_ONLY_NAME = METADATA_PREFIX + "has_entry_only_name";
     public static final String HAS_CONSTANT_OUTLINES_KEY = METADATA_PREFIX + "has_constant_outlines";
     public static final String HAS_SELECTION_GLOW_KEY = METADATA_PREFIX + "has_selection_glow";
     public static final String AMOUNT_RECEIVED_FREE_WAND_KEY = METADATA_PREFIX + "free_wands_received";
@@ -45,6 +46,14 @@ public final class ResidentMetadataManager extends MetadataManager<Resident> {
         } catch (IllegalArgumentException e) {
             return def;
         }
+    }
+
+    public void setHasEntryOnlyName(@NotNull Resident resident, boolean value) {
+        setMetadataAsBoolean(resident, HAS_ENTRY_ONLY_NAME, value);
+    }
+
+    public boolean hasEntryOnlyName(@NotNull Resident resident) {
+        return getMetadataAsBoolean(resident, HAS_ENTRY_ONLY_NAME, Quarters.getInstance().config().quarters.quarterEntryOnlyNameOnByDefault);
     }
 
     public void setHasConstantOutlines(@NotNull Resident resident, boolean value) {
